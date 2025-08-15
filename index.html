@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flash Loyalty | Premium Coffee Rewards</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        .heading-font {
+            font-family: 'Playfair Display', serif;
+        }
+        .bg-burgundy {
+            background-color: #800020;
+        }
+        .text-burgundy {
+            color: #800020;
+        }
+        .border-burgundy {
+            border-color: #800020;
+        }
+        .loading-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #800020;
+            animation: spin 1s ease-in-out infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .card-animation {
+            transition: all 0.3s ease;
+        }
+        .card-animation:hover {
+            transform: translateY(-10px) rotate(2deg);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+        }
+        .hero-bg {
+            background-image: linear-gradient(rgba=0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url('https://images.unsplash.com/photo-1511920170033-f8396924c348?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80');
+            background-size: cover;
+            background-position: center;
+        }
+        .modal {
+            transition: opacity 0.3s ease;
+        }
+        .modal-overlay {
+            background-color: rgba(0, 0, 0, 0.7);
+        }
+        .hidden {
+            display: none;
+        }
+        .loyalty-card {
+            background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%);
+            perspective: 1000px;
+        }
+        .stamp {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            width: 60px;
+            height: 60px;
+            background-color: #800020;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            transform: rotate(15deg);
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Animation -->
+    <div id="loading" class="loading-container">
+        <div class="loading-spinner"></div>
+        <p class="text-white mt-4 text-xl">Brewing your experience...</p>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="bg-black text-white py-4 px-6 shadow-lg">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center">
+                <i class="fas fa-mug-hot text-burgundy text-2xl mr-2"></i>
+                <span class="heading-font text-2xl font-bold">Flash <span class="text-burgundy">Loyalty</span></span>
+            </div>
+            <div class="hidden md:flex space-x-6">
+                <a href="#" class="hover:text-burgundy transition">Home</a>
+                <a href="#" class="hover:text-burgundy transition">Rewards</a>
+                <a href="https://www.google.co.in/maps/place/Telaprolu,+Andhra+Pradesh/@16.2630136,80.6543706,17z/data=!3m1!4b1!4m6!3m5!1s0x3a4a0638960ccdb1:0x4600254285109c04!8m2!3d16.2630669!4d80.6575587!16s%2Fg%2F11bx22qx1z?entry=ttu&g_ep=EgoyMDI1MDUxNS4wIKXMDSoASAFQAw%3D%3D" class="hover:text-burgundy transition">Locations</a>
+                <a href="#" class="hover:text-burgundy transition">Menu</a>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button id="signInBtn" class="bg-burgundy hover:bg-red-900 text-white px-4 py-2 rounded transition">Sign In</button>
+                <button id="signUpBtn" class="border border-burgundy text-burgundy hover:bg-burgundy hover:text-white px-4 py-2 rounded transition">Sign Up</button>
+                <button class="md:hidden">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-bg text-white py-20 px-6">
+        <div class="container mx-auto text-center">
+            <h1 class="heading-font text-4xl md:text-6xl font-bold mb-6">Sip. Earn. Repeat.</h1>
+            <p class="text-xl md:text-2xl mb-8 max-w-2xl mx-auto">Join our premium loyalty program and turn your coffee moments into rewards.</p>
+            <button class="bg-burgundy hover:bg-red-900 text-white px-8 py-3 rounded-full text-lg font-semibold transition">Get Your Card Now</button>
+        </div>
+    </section>
+
+    <!-- Loyalty Cards Section -->
+    <section class="py-16 px-6 bg-white">
+        <div class="container mx-auto">
+            <h2 class="heading-font text-3xl md:text-4xl font-bold text-center mb-4">Your <span class="text-burgundy">Flash Loyalty</span> Card</h2>
+            <p class="text-center text-gray-600 mb-12 max-w-2xl mx-auto">Collect stamps with every purchase and unlock exclusive rewards and discounts.</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Bronze Card -->
+                <div class="card-animation loyalty-card rounded-lg shadow-lg overflow-hidden relative h-64 transform hover:scale-105 transition duration-500">
+                    <div class="p-6 h-full flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="text-2xl font-bold text-gray-800">Bronze</h3>
+                                <i class="fas fa-crown text-yellow-600 text-xl"></i>
+                            </div>
+                            <p class="text-gray-600 mb-4">Collect 5 stamps to earn a free coffee</p>
+                        </div>
+                        <div class="relative">
+                            <div class="flex space-x-2">
+                                <div class="w-8 h-8 rounded-full bg-gray-300"></div>
+                                <div class="w-8 h-8 rounded-full bg-gray-300"></div>
+                                <div class="w-8 h-8 rounded-full bg-gray-300"></div>
+                                <div class="w-8 h-8 rounded-full bg-gray-300"></div>
+                                <div class="w-8 h-8 rounded-full bg-gray-300"></div>
+                            </div>
+                            <div class="stamp">
+                                <span>5</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Silver Card -->
+                <div class="card-animation loyalty-card rounded-lg shadow-lg overflow-hidden relative h-64 transform hover:scale-105 transition duration-500">
+                    <div class="p-6 h-full flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="text-2xl font-bold text-gray-800">Silver</h3>
+                                <i class="fas fa-crown text-gray-400 text-xl"></i>
+                            </div>
+                            <p class="text-gray-600 mb-4">Collect 10 stamps to earn a free premium coffee</p>
+                        </div>
+                        <div class="relative">
+                            <div class="flex space-x-2">
+                                <div class="w-8 h-8 rounded-full bg-gray-300"></div>
+                                <div class="w-8 h-8 rounded-full bg-gray-300"></div>
+                                <div class="w-8 h-8 rounded-full bg-gray-300"></div>
+                                <div class="w-8 h-8 rounded-full bg-gray-300"></div>
+                                <div class="w-8 h-8 rounded-full bg-gray-300"></div>
+                                <div class="w-8 h-8 rounded-full bg-gray-300"></div>
+                                <div class="w-8 h-8 rounded-full bg-gray-300"></div>
+                                <div class="w-8 h-8 rounded-full bg-gray-300"></div>
+                                <div class="w-8 h-8 rounded-full bg-gray-300"></div>
+                                <div class="w-8 h-8 rounded-full bg-gray-300"></div>
+                            </div>
+                            <div class="stamp">
+                                <span>10</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Gold Card -->
+                <div class="card-animation loyalty-card rounded-lg shadow-lg overflow-hidden relative h-64 transform hover:scale-105 transition duration-500">
+                    <div class="p-6 h-full flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="text-2xl font-bold text-gray-800">Gold</h3>
+                                <i class="fas fa-crown text-yellow-500 text-xl"></i>
+                            </div>
+                            <p class="text-gray-600 mb-4">Collect 15 stamps to earn a free coffee & pastry</p>
+                        </div>
+                        <div class="relative">
+                            <div class="flex flex-wrap gap-2">
+                                <div class="w-8 h-8 rounded-full bg-gray-300"></div>
+                                <div class="w-8 h-8 rounded-full bg-gray-300"></div>
+                                <div class="w-8 h-8 rounded-full bg-gray-300"></div>
+                                <div class="w-8 h-8 rounded-full bg-gray-300"></div>
+                                <div class="w-8 h-8 rounded-full bg-gray-300"></div>
+                                <div class="w-8 h-8 rounded-full bg-gray-300"></div>
+                                <div class="w-8 h-8 rounded-full bg-gray-300"></div>
+                                <div class="w-8 h-8 rounded-full bg-gray-300"></div>
+                                <div class="w-8 h-8 rounded-full bg-gray-300"></div>
+                                <div class="w-8 h-8 rounded-full bg-gray-300"></div>
+                                <div class="w-8 h-8 rounded-full bg-gray-300"></div>
+                                <div class="w-8 h-8 rounded-full bg-gray-300"></div>
+                                <div class="w-8 h-8 rounded-full bg-gray-300"></div>
+                                <div class="w-8 h-8 rounded-full bg-gray-300"></div>
+                                <div class="w-8 h-8 rounded-full bg-gray-300"></div>
+                            </div>
+                            <div class="stamp">
+                                <span>15</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section class="py-16 px-6 bg-gray-100">
+        <div class="container mx-auto">
+            <h2 class="heading-font text-3xl md:text-4xl font-bold text-center mb-4">How <span class="text-burgundy">Flash Loyalty</span> Works</h2>
+            <p class="text-center text-gray-600 mb-12 max-w-2xl mx-auto">Earning rewards has never been easier. Just follow these simple steps.</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-white p-8 rounded-lg shadow-md text-center">
+                    <div class="bg-burgundy text-white w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6 text-2xl font-bold">1</div>
+                    <h3 class="text-xl font-bold mb-3">Sign Up</h3>
+                    <p class="text-gray-600">Create your account in seconds and get your digital loyalty card.</p>
+                </div>
+                
+                <div class="bg-white p-8 rounded-lg shadow-md text-center">
+                    <div class="bg-burgundy text-white w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6 text-2xl font-bold">2</div>
+                    <h3 class="text-xl font-bold mb-3">Make Purchases</h3>
+                    <p class="text-gray-600">Scan your card with every purchase to collect stamps.</p>
+                </div>
+                
+                <div class="bg-white p-8 rounded-lg shadow-md text-center">
+                    <div class="bg-burgundy text-white w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6 text-2xl font-bold">3</div>
+                    <h3 class="text-xl font-bold mb-3">Redeem Rewards</h3>
+                    <p class="text-gray-600">Cash in your stamps for free drinks, discounts, and exclusive perks.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sign In Modal -->
+    <div id="signInModal" class="modal hidden fixed inset-0 z-50 overflow-y-auto">
+        <div class="modal-overlay absolute inset-0"></div>
+        <div class="relative flex items-center justify-center min-h-screen">
+            <div class="bg-white rounded-lg shadow-xl w-full max-w-md mx-4">
+                <div class="p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-2xl font-bold">Sign In</h3>
+                        <button id="closeSignIn" class="text-gray-500 hover:text-gray-700">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <form>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 mb-2" for="email">Email</label>
+                            <input type="email" id="email" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-burgundy">
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-gray-700 mb-2" for="password">Password</label>
+                            <input type="password" id="password" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-burgundy">
+                        </div>
+                        <button type="submit" class="w-full bg-burgundy hover:bg-red-900 text-white py-2 px-4 rounded-lg transition">Sign In</button>
+                    </form>
+                    <div class="mt-4 text-center">
+                        <p class="text-gray-600">Don't have an account? <button id="switchToSignUp" class="text-burgundy hover:underline">Sign up</button></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sign Up Modal -->
+    <div id="signUpModal" class="modal hidden fixed inset-0 z-50 overflow-y-auto">
+        <div class="modal-overlay absolute inset-0"></div>
+        <div class="relative flex items-center justify-center min-h-screen">
+            <div class="bg-white rounded-lg shadow-xl w-full max-w-md mx-4">
+                <div class="p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-2xl font-bold">Create Account</h3>
+                        <button id="closeSignUp" class="text-gray-500 hover:text-gray-700">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <form>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 mb-2" for="fullName">Full Name</label>
+                            <input type="text" id="fullName" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-burgundy">
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 mb-2" for="signupEmail">Email</label>
+                            <input type="email" id="signupEmail" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-burgundy">
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 mb-2" for="phone">Mobile Number</label>
+                            <div class="flex">
+                                <select class="px-2 py-2 border rounded-l-lg focus:outline-none focus:ring-2 focus:ring-burgundy">
+                                    <option>+1</option>
+                                    <option>+44</option>
+                                    <option>+91</option>
+                                    <option>+61</option>
+                                </select>
+                                <input type="tel" id="phone" class="w-full px-4 py-2 border-t border-b border-r rounded-r-lg focus:outline-none focus:ring-2 focus:ring-burgundy">
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 mb-2" for="signupPassword">Password</label>
+                            <input type="password" id="signupPassword" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-burgundy">
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-gray-700 mb-2" for="confirmPassword">Confirm Password</label>
+                            <input type="password" id="confirmPassword" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-burgundy">
+                        </div>
+                        <button type="submit" class="w-full bg-burgundy hover:bg-red-900 text-white py-2 px-4 rounded-lg transition">Create Account</button>
+                    </form>
+                    <div class="mt-4 text-center">
+                        <p class="text-gray-600">Already have an account? <button id="switchToSignIn" class="text-burgundy hover:underline">Sign in</button></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-black text-white py-12 px-6">
+        <div class="container mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap=8">
+                <div>
+                    <div class="flex items-center mb-4">
+                        <i class="fas fa-mug-hot text-burgundy text-2xl mr-2"></i>
+                        <span class="heading-font text-2xl font-bold">Flash <span class="text-burgundy">Loyalty</span></span>
+                    </div>
+                    <p class="text-gray-400">Turning your coffee moments into rewarding experiences.</p>
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold mb-4">Quick Links</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-burgundy transition">Home</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-burgundy transition">Rewards</a></li>
+                        <li><a href="https://www.google.co.in/maps/place/Telaprolu,+Andhra+Pradesh/@16.2630136,80.6543706,17z/data=!3m1!4b1!4m6!3m5!1s0x3a4a0638960ccdb1:0x4600254285109c04!8m2!3d16.2630669!4d80.6575587!16s%2Fg%2F11bx22qx1z?entry=ttu&g_ep=EgoyMDI1MDUxNS.0IKXMDSoASAFQAw%3D%3D" class="text-gray-400 hover:text-burgundy transition">Locations</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-burgundy transition">Menu</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold mb-4">Contact</h4>
+                    <ul class="space-y-2">
+                        <li class="text-gray-400">Threlaprolu</li>
+                        <li class="text-gray-400">singlegamer72@gmail.com</li>
+                        <li class="text-gray-400">6303537215</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold mb-4">Follow Us</h4>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-burgundy transition text-xl"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-burgundy transition text-xl"><i class="fab fa-twitter"></i></a>
+                        <a href="https://www.instagram.com/__sai__deepak__reddy__/?hl=en" class="text-gray-400 hover:text-burgundy transition text-xl"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-burgundy transition text-xl"><i class="fab fa-pinterest"></i></a>
+                    </div>
+                    <div class="mt-6">
+                        <p class="text-gray-400 mb-2">Download our app</p>
+                        <div class="flex space-x-2">
+                            <button class="bg-gray-800 hover:bg-gray-700 text-white px-4 py-2 rounded flex items-center">
+                                <i class="fab fa-apple mr-2"></i>
+                                <span>App Store</span>
+                            </button>
+                            <button class="bg-gray-800 hover:bg-gray-700 text-white px-4 py-2 rounded flex items-center">
+                                <i class="fab fa-google-play mr-2"></i>
+                                <span>Play Store</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 mt-12 pt-6 text-center text-gray-500">
+                <p>&copy; 2023 Flash Loyalty. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Loading animation
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                document.getElementById('loading').style.opacity = '0';
+                setTimeout(function() {
+                    document.getElementById('loading').style.display = 'none';
+                }, 500);
+            }, 1500);
+        });
+
+        // Modal functionality
+        const signInBtn = document.getElementById('signInBtn');
+        const signUpBtn = document.getElementById('signUpBtn');
+        const closeSignIn = document.getElementById('closeSignIn');
+        const closeSignUp = document.getElementById('closeSignUp');
+        const switchToSignUp = document.getElementById('switchToSignUp');
+        const switchToSignIn = document.getElementById('switchToSignIn');
+        const signInModal = document.getElementById('signInModal');
+        const signUpModal = document.getElementById('signUpModal');
+
+        signInBtn.addEventListener('click', function() {
+            signInModal.classList.remove('hidden');
+        });
+
+        signUpBtn.addEventListener('click', function() {
+            signUpModal.classList.remove('hidden');
+        });
+
+        closeSignIn.addEventListener('click', function() {
+            signInModal.classList.add('hidden');
+        });
+
+        closeSignUp.addEventListener('click', function() {
+            signUpModal.classList.add('hidden');
+        });
+
+        switchToSignUp.addEventListener('click', function() {
+            signInModal.classList.add('hidden');
+            signUpModal.classList.remove('hidden');
+        });
+
+        switchToSignIn.addEventListener('click', function() {
+            signUpModal.classList.add('hidden');
+            signInModal.classList.remove('hidden');
+        });
+
+        // Close modal when clicking outside
+        window.addEventListener('click', function(event) {
+            if (event.target === signInModal) {
+                signInModal.classList.add('hidden');
+            }
+            if (event.target === signUpModal) {
+                signUpModal.classList.add('hidden');
+            }
+        });
+
+        // Animate loyalty cards on scroll
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.card-animation');
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, { threshold: 0.1 });
+            
+            cards.forEach(card => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                observer.observe(card);
+            });
+        });
+    </script>
+</body>
+</html>
